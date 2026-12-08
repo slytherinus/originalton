@@ -394,10 +394,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--json", help="write problems to this file")
+    ap.add_argument("--origin", choices=("any", "cloud", "pc"), default="any",
+                    help="cloud: skip pc_only cinemas (their sites block cloud servers); pc: only those")
     args = ap.parse_args()
     settings, cinemas, _ = load_config()
     http = Http(settings["http"]["user_agent"], settings["http"]["min_interval_seconds"], settings["http"]["timeout_seconds"])
-    selected = [c for c in cinemas if c.get("enabled", True) and (not args.ids or c["id"] in args.ids)]
+    selected = [c for c in cinemas if c.get("enabled", True) and (not args.ids or c["id"] in args.ids)
+                and (args.origin == "any" or bool(c.get("pc_only")) == (args.origin == "pc"))]
     problems, summary = [], []
     with sync_playwright() as p:
         browser = p.chromium.launch()

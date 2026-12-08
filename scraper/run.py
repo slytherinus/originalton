@@ -18,6 +18,7 @@ from .adapters import ADAPTERS
 from .classify import classify, showing_language
 from .http import Http
 from .labels import apply_title_tag
+from .merge import merge
 from .models import ORIGINAL
 from .timeutil import now_berlin
 from .tmdb import Tmdb
@@ -46,7 +47,8 @@ def cinema_record(c: dict) -> dict:
 def run(args) -> int:
     settings, cinemas, confirmations = load_config()
     out_path = Path(args.out)
-    prev = json.loads(out_path.read_text("utf-8")) if out_path.exists() else {}
+    prev_path = Path(args.prev) if args.prev else out_path
+    prev = json.loads(prev_path.read_text("utf-8")) if prev_path.exists() else {}
     prev_cinemas = {c["id"]: c for c in prev.get("cinemas", [])}
 
     http = Http(settings["http"]["user_agent"], settings["http"]["min_interval_seconds"],
@@ -61,7 +63,8 @@ def run(args) -> int:
 
     now = now_berlin()
     horizon = now + timedelta(days=settings["site"]["days_ahead"])
-    selected = [c for c in cinemas if c.get("enabled", True) and (not args.only or c["id"] in args.only)]
+    selected = [c for c in cinemas if c.get("enabled", True) and (not args.only or c["id"] in args.only)
+                and not (args.origin == "cloud" and c.get("pc_only"))]   # their sites block cloud servers
 
     out_cinemas, showings, exclusions, held_back = [], [], [], []
     for c in selected:
@@ -69,17 +72,12 @@ def run(args) -> int:
         adapter = ADAPTERS[c["adapter"]]
         try:
             raws, notes = adapter.fetch(http, c, now)
-        except Exception as e:  # keep previous data, flag it
+        except Exception as e:  # merge.py decides what is shown instead (an earlier good scrape)
             log.error("%s: FAILED - %s", c["name"], e)
             old = prev_cinemas.get(c["id"], {})
-            rec |= {"ok": False, "error": f"{type(e).__name__}: {e}",
-                    "failing_since": old.get("failing_since") or now.isoformat(timespec="minutes"),
-                    "rule_blocked": old.get("rule_blocked"),
-                    "last_checked": old.get("last_checked"), "last_attempt": now.isoformat(timespec="minutes"),
-                    "counts": old.get("counts", {}), "notes": old.get("notes", []), "stale": True}
-            kept = [s for s in prev.get("showings", []) if s["cinema"] == c["id"]
-                    and datetime.fromisoformat(s["start"]) >= now]
-            showings += kept
+            rec |= {"ok": False, "origin": args.origin, "error": f"{type(e).__name__}: {e}",
+                    "rule_blocked": old.get("rule_blocked"), "last_checked": None,
+                    "last_attempt": now.isoformat(timespec="minutes"), "counts": {}, "notes": []}
             out_cinemas.append(rec)
             continue
 
@@ -163,7 +161,7 @@ def run(args) -> int:
                 rule_blocked = {"reason": why,
                                 "since": old_rb.get("since") if old_rb.get("reason") == why
                                 else now.isoformat(timespec="minutes")}
-        rec |= {"ok": True, "error": None, "failing_since": None, "rule_blocked": rule_blocked,
+        rec |= {"ok": True, "origin": args.origin, "error": None, "rule_blocked": rule_blocked,
                 "last_checked": now.isoformat(timespec="minutes"),
                 "last_attempt": now.isoformat(timespec="minutes"), "stale": False,
                 "counts": counts, "notes": notes, "warnings": warnings}
@@ -180,19 +178,11 @@ def run(args) -> int:
                         title, len(hs), hs[0]["raw_label"], hs[0]["audio"] or "non-English (imprecise)",
                         hs[0]["tmdb"])
 
-    if args.only:  # partial run: keep the other cinemas' previous results untouched
-        done = {c["id"] for c in selected}
-        enabled_ids = {c["id"] for c in cinemas if c.get("enabled", True)}
-        out_cinemas += [c for cid, c in prev_cinemas.items() if cid not in done and cid in enabled_ids]
-        showings += [s for s in prev.get("showings", []) if s["cinema"] not in done and s["cinema"] in enabled_ids
-                     and datetime.fromisoformat(s["start"]) >= now]
-        exclusions += [e for e in prev.get("tmdb_exclusions", []) if e["cinema"] not in done]
-        held_back += [h for h in prev.get("held_back", []) if h["cinema"] not in done]
-
     tmdb.save()
     showings.sort(key=lambda s: (s["start"], s["cinema"], s["title"]))
-    data = {
+    fresh = {
         "generated_at": now.isoformat(timespec="minutes"),
+        "origin": args.origin,
         "home": {"name": settings["site"]["home_name"], "lat": settings["site"]["home_lat"],
                  "lon": settings["site"]["home_lon"]},
         "tmdb_enabled": tmdb.enabled,
@@ -201,10 +191,15 @@ def run(args) -> int:
         "tmdb_exclusions": exclusions,
         "held_back": held_back,
     }
+    if args.fresh_out:      # this run only - tools/publish.py merges it into the live site
+        Path(args.fresh_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.fresh_out).write_text(json.dumps(fresh, ensure_ascii=False, indent=1), "utf-8")
+    # per cinema: freshest successful scrape from either side (scraper/merge.py)
+    data = merge(prev, fresh, cinemas, now)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(data, ensure_ascii=False, indent=1), "utf-8")
-    log.info("wrote %s: %d showings, %d cinemas, %d HTTP requests", out_path, len(showings),
-             len(out_cinemas), http.request_count)
+    log.info("wrote %s: %d showings, %d cinemas (this run: %d showings, %d cinemas, %d HTTP requests)", out_path,
+             len(data["showings"]), len(data["cinemas"]), len(showings), len(out_cinemas), http.request_count)
     if out_cinemas and all(not c["ok"] for c in out_cinemas):
         return 1
     return 0
@@ -214,7 +209,11 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--only", nargs="*", help="cinema ids to scrape")
     p.add_argument("--no-tmdb", action="store_true", help="skip TMDB (dub rule disabled)")
-    p.add_argument("--out", default=str(ROOT / "docs/showtimes.json"))
+    p.add_argument("--out", default=str(ROOT / "docs/showtimes.json"), help="merged dataset to write")
+    p.add_argument("--prev", help="published dataset to merge into (default: --out)")
+    p.add_argument("--fresh-out", help="also write this run's own results here (for tools/publish.py)")
+    p.add_argument("--origin", choices=("pc", "cloud"), default="pc",
+                   help="where this run happens; 'cloud' skips pc_only cinemas")
     p.add_argument("-v", "--verbose", action="store_true")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,

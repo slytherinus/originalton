@@ -35,6 +35,9 @@ adapter = "kinoprogramm"
 enabled = true
 # kinoprogramm.com files every showing under "deutsch" by default -> never trusted as German.
 german_label_verified = false
+# filmstarts (the cross-check for the German rule) is unreliable from cloud servers: a cloud
+# result without a passed cross-check never replaces a home-PC result of the last 24 h.
+pc_preferred = true
 [cinema.params]
 path = "/kino/paderborn/pollux-48337"
 # cineplex.de blocks automated access (Cloudflare challenge), so OV labels come from
@@ -102,6 +105,9 @@ website = "https://www.cineplex.de/brilon/programm"
 adapter = "kinoprogramm"
 enabled = true
 german_label_verified = false
+# filmstarts (the cross-check for the German rule) is unreliable from cloud servers: a cloud
+# result without a passed cross-check never replaces a home-PC result of the last 24 h.
+pc_preferred = true
 [cinema.params]
 path = "/kino/brilon/cineplex-brilon-92576"
 max_days = 7
@@ -244,6 +250,9 @@ website = "https://www.cineplex.de/lippstadt/programm"
 adapter = "kinoprogramm"
 enabled = true
 german_label_verified = false
+# filmstarts (the cross-check for the German rule) is unreliable from cloud servers: a cloud
+# result without a passed cross-check never replaces a home-PC result of the last 24 h.
+pc_preferred = true
 [cinema.params]
 path = "/kino/lippstadt/cineplex-52576"
 max_days = 7
@@ -389,6 +398,9 @@ website = "https://www.cineplex.de/hamm/programm"
 adapter = "kinoprogramm"
 enabled = true
 german_label_verified = false
+# filmstarts (the cross-check for the German rule) is unreliable from cloud servers: a cloud
+# result without a passed cross-check never replaces a home-PC result of the last 24 h.
+pc_preferred = true
 [cinema.params]
 path = "/kino/hamm/cineplex-37080"
 max_days = 7
@@ -405,6 +417,8 @@ website = "https://www.uci-kinowelt.de/kinoprogramm/paderborn/71"
 adapter = "uci"
 enabled = true
 german_label_verified = false
+# Its website blocks cloud servers (403 from GitHub Actions, 2026-12-08): scraped on the home PC only.
+pc_only = true
 [cinema.params]
 slug = "paderborn"
 site_id = 71
@@ -662,6 +676,9 @@ website = "https://www.cineplex.de/warburg/programm"
 adapter = "kinoprogramm"
 enabled = true
 german_label_verified = false
+# filmstarts (the cross-check for the German rule) is unreliable from cloud servers: a cloud
+# result without a passed cross-check never replaces a home-PC result of the last 24 h.
+pc_preferred = true
 [cinema.params]
 path = "/kino/warburg/cineplex-36756"
 max_days = 7
@@ -762,6 +779,8 @@ website = "https://www.uci-kinowelt.de/kinoprogramm/bochum-ruhr-park/46"
 adapter = "uci"
 enabled = true
 german_label_verified = false
+# Its website blocks cloud servers (403 from GitHub Actions, 2026-12-08): scraped on the home PC only.
+pc_only = true
 [cinema.params]
 slug = "bochum-ruhr-park"
 site_id = 46

@@ -51,6 +51,9 @@ window.OV = (() => {
     cinema: (s) => CINEMAS[s.cinema] || { name: s.cinema },
     dist: (s) => CINEMAS[s.cinema]?._km ?? 9999,
     kmText: (c) => (c && c._km != null ? Math.round(c._km) + " km" : ""),
+    // data older than 4 h (e.g. UCI: only checkable from the home PC) -> say when it was checked
+    checkedNote: (c) => (c && c.last_checked && Date.now() - new Date(c.last_checked) > 4 * 36e5
+      ? "checked " + fmtStamp.format(new Date(c.last_checked)) : ""),
     time: (s) => fmtTime.format(new Date(s.start)),
     statusText(s) {
       if (s.status === "original") return h.langShort(s);
@@ -193,6 +196,7 @@ window.OV = (() => {
     for (const c of DATA.cinemas) {
       if (!c.ok) alerts.push(["bad", `${c.name}: last update failed (${c.error}). Showing data from ${c.last_checked ? fmtStamp.format(new Date(c.last_checked)) : "never"}.`]);
       for (const w of c.warnings || []) alerts.push(["", `${c.name}: ${w}`]);
+      if (c.ok && !c.pc_expired && h.checkedNote(c)) alerts.push(["", `${c.name}: showtimes last ${h.checkedNote(c)}${c.origin === "pc" ? " (only checkable from the home PC; kept for up to 24 hours)" : ""}.`]);
     }
     set("alerts", alerts.map(([cls, t]) => `<div class="alert ${cls}">${esc(t)}</div>`).join(""));
 

@@ -64,6 +64,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 20px; display: grid; grid-tem
 .times { padding: 10px 14px 14px; display: grid; gap: 10px; }
 .day h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
 .cin { font-size: 12px; color: var(--muted); margin: 6px 0 4px; }
+.cin .chk { font-style: italic; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; flex-direction: column; align-items: flex-start; text-decoration: none; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; min-width: 64px; transition: border-color .15s, transform .15s; }
 .chip:hover, .chip:focus-visible { border-color: var(--gold); transform: translateY(-1px); outline: none; }
@@ -186,7 +187,7 @@ footer { max-width: 1400px; margin: 0 auto; padding: 24px 20px 40px; color: var(
           times += `<div class="day${i >= VISIBLE_DAYS ? " hidden-day" : ""}"><h3>${h.esc(h.fmtDayShort.format(h.noon(day)))}</h3>`;
           for (const [, cs] of cins) {
             const c = h.cinema(cs[0]);
-            times += `<div class="cin">${h.esc(c.name)} · ${h.esc(h.kmText(c))}</div><div class="chips">`;
+            times += `<div class="cin">${h.esc(c.name)} · ${h.esc(h.kmText(c))}${h.checkedNote(c) ? ` · <span class="chk">${h.esc(h.checkedNote(c))}</span>` : ""}</div><div class="chips">`;
             for (const s of cs.sort((a, b) => a.start.localeCompare(b.start))) {
               const [label, tip] = h.book(s);
               const sub = langs.length > 1 ? h.langShort(s) : (s.formats || []).length ? "" : label;

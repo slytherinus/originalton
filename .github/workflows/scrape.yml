@@ -1,9 +1,11 @@
-# Every 3 hours: scrape all cinemas, publish the site, open an issue if something is wrong.
+# Every 3 hours: scrape every cinema that works from cloud servers, merge the results into the
+# live site per cinema, open an issue if something is wrong.
 #
-# The site is served by GitHub Pages from the `gh-pages` branch. That branch is rewritten on
-# every run as ONE commit (no growing history) holding docs/ + the fresh showtimes.json; it is
-# also where the next run finds the previous results (fallback data for a cinema that fails,
-# "failing since" times). The TMDB answer cache lives in the private Actions cache, not in git.
+# The site is served by GitHub Pages from the `gh-pages` branch (always ONE commit). The home PC
+# (tools/pc_job.py, Windows Task Scheduler) publishes to the same branch; tools/publish.py merges
+# per cinema - each cinema uses its freshest successful scrape from either side - and pushes with
+# --force-with-lease, so neither side overwrites the other. Cinemas that only work from the home
+# PC (UCI) are skipped here. The TMDB answer cache lives in the private Actions cache.
 name: scrape
 
 on:
@@ -33,10 +35,11 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Previous results (from gh-pages)
+      - name: Live data (from gh-pages)
         run: |
+          echo '{}' > /tmp/base.json
           if git fetch --depth 1 origin gh-pages; then
-            if git show FETCH_HEAD:showtimes.json > /tmp/prev.json; then mv /tmp/prev.json docs/showtimes.json; fi
+            git show FETCH_HEAD:showtimes.json > /tmp/base.json || echo '{}' > /tmp/base.json
           fi
 
       - name: TMDB cache
@@ -49,25 +52,18 @@ jobs:
       - name: Scrape
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: python -m scraper.run
+        run: python -m scraper.run --origin cloud --prev /tmp/base.json --out /tmp/preview.json --fresh-out out/fresh.json
 
-      - name: Publish to gh-pages
+      - name: Publish to gh-pages (merged per cinema)
         run: |
-          mkdir -p /tmp/site
-          cp -r docs/. /tmp/site/
-          touch /tmp/site/.nojekyll
-          cd /tmp/site
-          git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Showtimes $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+          python tools/publish.py --fresh out/fresh.json --site docs --out out/merged.json
 
       - name: Alerts (opens an issue only if something is wrong)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python tools/alerts.py --data docs/showtimes.json
+        run: python tools/alerts.py --data out/merged.json
 
       # GitHub switches off scheduled workflows of a repo without activity for 60 days. The
       # push above is activity every 3 hours; this is a second guard for the audit workflow.

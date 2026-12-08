@@ -4,14 +4,18 @@
     python tools/alerts.py --audit tools/out/audit.json          # after the weekly audit
     (add --dry-run to only print; without GITHUB_TOKEN it always only prints)
 
-Alerts:
+Alerts (on the merged live data - scraper/merge.py):
   * a cinema returned 0 showings
-  * a source has been unreachable for >= UNREACHABLE_HOURS (one failed run is not enough:
-    sites hiccup; two failures in a row are)
+  * a cinema has had no successful scrape from either side (home PC or cloud) for
+    >= UNREACHABLE_HOURS. Sources that only block the cloud never alert (user rule 2026-12-08):
+    pc_only cinemas only count while the home PC is running, and a failure that happens only
+    in the cloud while the PC still gets through is ignored.
+  * the home PC hasn't published for PC_SILENT_HOURS
   * TMDB lookups failed (key invalid/expired or TMDB down) - the dub check can't run
   * the Cineplex safeguard tripped for a cinema whose 'unmarked = German' rule needs the
     cross-check: immediately when kinoprogramm.com and filmstarts disagree or kinoprogramm.com
-    lost its version info; after SAFEGUARD_HOURS when filmstarts is merely unavailable
+    lost its version info; after SAFEGUARD_HOURS when filmstarts is merely unavailable.
+    Not for cloud results of pc_preferred cinemas (filmstarts is unreliable from the cloud).
   * the weekly website audit found a mismatch, or could not read a cinema's website
 
 One issue per problem title. While an issue with the same title is open nothing new is
@@ -36,6 +40,7 @@ from scraper.run import RULE_BLOCKED, load_config  # noqa: E402
 LABEL = "originalton-alert"
 UNREACHABLE_HOURS = 5      # scrape runs every 3 h -> two failed runs in a row
 SAFEGUARD_HOURS = 12
+PC_SILENT_HOURS = 48       # user rule 2026-12-08
 API = "https://api.github.com"
 
 
@@ -43,19 +48,39 @@ def hours_since(iso: str | None, now: datetime) -> float:
     return (now - datetime.fromisoformat(iso)).total_seconds() / 3600 if iso else 0.0
 
 
-def data_alerts(data: dict, confirmations: dict) -> list:
+def data_alerts(data: dict, confirmations: dict, cinemas_cfg: dict | None = None) -> list:
+    """Alerts on the MERGED live dataset (scraper/merge.py). cinemas_cfg: id -> config."""
     now = datetime.fromisoformat(data["generated_at"])
+    cfgs = cinemas_cfg or {}
     out = []
     tmdb_failed = []
+    pc_last = (data.get("publishers") or {}).get("pc")
+    pc_recent = pc_last is not None and hours_since(pc_last, now) < UNREACHABLE_HOURS
+    if pc_last and hours_since(pc_last, now) >= PC_SILENT_HOURS:
+        out.append(("Home PC hasn't published for 48 hours",
+                    f"The home PC last published showtimes at {pc_last} ({hours_since(pc_last, now):.0f} hours ago).\n\n"
+                    "Cinemas that only work from the home PC (UCI) and the full Cineplex data are 'not covered' "
+                    "after 24 hours without it. If the PC was simply off, nothing to do. Otherwise check "
+                    "Task Scheduler -> 'Originalton update' and the log in %LOCALAPPDATA%\\Originalton\\pc_job.log."))
     for c in data["cinemas"]:
         name, cid = c["name"], c["id"]
+        cfg = cfgs.get(cid, {})
+        pc_side = cfg.get("pc_only") or cfg.get("pc_preferred")
+        if c.get("pc_expired"):
+            continue                    # no PC data for 24 h: covered by the "home PC" alert (user rule)
+        age = hours_since(c.get("last_checked"), now) if c.get("last_checked") else float("inf")
+        # Unreachable = no successful scrape from either side for 5 h. For pc_only cinemas only
+        # when the home PC itself is running (cloud servers are blocked there by design).
+        fail = c.get("last_failure") or {"error": c.get("error"), "origin": c.get("origin")}
+        cloud_only_block = fail.get("origin") == "cloud" and c.get("origin") == "pc"   # works from the PC
+        if age >= UNREACHABLE_HOURS and (not cfg.get("pc_only") or pc_recent) and not cloud_only_block:
+            out.append((f"{name}: source unreachable",
+                        f"**{name}** (`{cid}`, source: {c.get('source')}) has had no successful update for "
+                        f"{'ever' if age == float('inf') else f'{age:.0f} hours'}"
+                        f"{' - even from the home PC' if cfg.get('pc_only') else ''}.\n\n"
+                        f"Last error ({fail.get('origin') or '?'}): `{fail.get('error')}`\n\nLast successful check: "
+                        f"{c.get('last_checked') or 'never'}. The site keeps showing its last known future showings, marked as stale."))
         if not c.get("ok"):
-            h = hours_since(c.get("failing_since"), now)
-            if h >= UNREACHABLE_HOURS:
-                out.append((f"{name}: source unreachable",
-                            f"Scraping **{name}** (`{cid}`, source: {c.get('source')}) has failed for {h:.0f} hours.\n\n"
-                            f"Last error: `{c.get('error')}`\n\nLast successful check: {c.get('last_checked') or 'never'}. "
-                            "The site keeps showing the last known future showings of this cinema, marked as stale."))
             continue
         if c.get("counts", {}).get("total", 0) == 0:
             out.append((f"{name}: 0 showings",
@@ -66,7 +91,8 @@ def data_alerts(data: dict, confirmations: dict) -> list:
             tmdb_failed.append(name)
         conf = confirmations.get(cid) or {}
         rb = c.get("rule_blocked")
-        if conf.get("requires_crosscheck") and rb:
+        # a blocked cross-check from cloud servers is expected for pc_preferred cinemas: no alert (user rule)
+        if conf.get("requires_crosscheck") and rb and not (pc_side and c.get("origin") == "cloud"):
             persistent = hours_since(rb.get("since"), now) >= SAFEGUARD_HOURS
             if "unavailable" not in rb["reason"] or persistent:
                 out.append((f"{name}: Cineplex safeguard tripped",
@@ -124,7 +150,8 @@ def file_issues(alerts: list, dry_run: bool) -> None:
         if len(batch) < 100:
             break
         page += 1
-    run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+    run = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+           if os.environ.get("GITHUB_RUN_ID") else "home PC (log: %LOCALAPPDATA%\\Originalton\\pc_job.log)")
     for title, body in alerts:
         if title in open_titles:
             print(f"already open, not filed again: {title}")
@@ -144,8 +171,9 @@ def main() -> int:
     args = ap.parse_args()
     alerts = []
     if args.data:
-        _, _, confirmations = load_config()
-        alerts += data_alerts(json.loads(Path(args.data).read_text("utf-8")), confirmations)
+        _, cinemas, confirmations = load_config()
+        alerts += data_alerts(json.loads(Path(args.data).read_text("utf-8")), confirmations,
+                              {c["id"]: c for c in cinemas})
     if args.audit:
         p = Path(args.audit)
         if p.exists():

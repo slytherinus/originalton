@@ -28,7 +28,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Website audit
-        run: python tools/audit.py --json out/audit.json || true    # problems are reported by the next step
+        run: python tools/audit.py --origin cloud --json out/audit.json || true    # UCI is audited by the home PC
 
       - name: Alerts (opens an issue only if something is wrong)
         env:
