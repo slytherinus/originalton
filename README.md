@@ -1,7 +1,8 @@
 # Originalton
 
 **https://slytherinus.github.io/originalton/** – cinema showings in **original version** (OV / OmU / OmeU …) within 70 km of Meschede, plus
-UCI Ruhr Park. Updated every 3 hours by GitHub Actions and served as a static page via GitHub Pages.
+UCI Ruhr Park. Updated every 3 hours from two sides – GitHub Actions in the cloud and a hidden job on the
+home PC – and served as a static page via GitHub Pages.
 
 The page only states what is certain:
 
@@ -44,9 +45,12 @@ scraper/adapters/          one module per source platform
     sweetsixteen.py          sweetSixteen's own film facts, laid over its kinoprogramm.com showtimes
 scraper/classify.py        the certainty rules above
 scraper/run.py             runs everything -> docs/showtimes.json
+scraper/merge.py           per-cinema merge of home-PC and cloud results
 docs/                      the website (index.html, core.js) – reads showtimes.json
 tools/audit.py             weekly website-vs-scrape comparison
 tools/alerts.py            opens GitHub issues when something is wrong
+tools/publish.py           merges one run into the live site (gh-pages) and pushes it
+tools/pc_job.py            the home-PC job (Task Scheduler "Originalton update")
 .github/workflows/         scrape.yml (every 3 h), audit.yml (weekly)
 ```
 
@@ -89,12 +93,30 @@ With `requires_crosscheck = true` the rule only runs when kinoprogramm.com's OV 
 with filmstarts.de in that same scrape; otherwise the showings fall back to *not covered* and an
 issue is opened.
 
+## Home PC + cloud
+
+Some sources block cloud servers (UCI always; the filmstarts cross-check for Cineplex often). So two
+updaters publish to the same site, and **each cinema uses its freshest successful scrape** from
+either side (`scraper/merge.py`):
+
+- **Cloud** (`scrape.yml`, every 3 h): all cinemas except UCI. Keeps the site fresh when the PC is off.
+- **Home PC** (`tools/pc_job.py`, Task Scheduler task *Originalton update*, every 3 h): all cinemas.
+  Runs hidden, only while you're logged in, catches up after sleep, never wakes the PC.
+  Log: `%LOCALAPPDATA%\Originalton\pc_job.log`. Needs the user environment variable `TMDB_API_KEY`
+  and the GitHub CLI login (`gh auth login`).
+- UCI data (and full Cineplex data) stays on the site for **24 hours** after the last PC scrape, with
+  the check time shown; after that those cinemas are "not covered" until the PC runs again.
+- A Cineplex result from the cloud whose cross-check didn't pass is used only if there is no PC
+  result from the last 24 hours.
+
 ## Alerts – you only hear from it when something is wrong
 
 GitHub opens an issue (and mails you) when:
 
 - a cinema returns 0 showings,
-- a source has been unreachable for two runs in a row,
+- a cinema has had no successful scrape from either side for 5 hours (sources that only block the
+  cloud never alert; UCI only counts while the PC is running),
+- the home PC hasn't published for 48 hours,
 - TMDB lookups fail (e.g. the API key expired),
 - the Cineplex safeguard trips (disagreement / lost version info; "filmstarts unavailable" only after 12 h),
 - the weekly audit finds a mismatch between a cinema's website and the scrape, or can't read a website.
