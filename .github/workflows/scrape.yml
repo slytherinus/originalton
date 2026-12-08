@@ -1,0 +1,78 @@
+# Every 3 hours: scrape all cinemas, publish the site, open an issue if something is wrong.
+#
+# The site is served by GitHub Pages from the `gh-pages` branch. That branch is rewritten on
+# every run as ONE commit (no growing history) holding docs/ + the fresh showtimes.json; it is
+# also where the next run finds the previous results (fallback data for a cinema that fails,
+# "failing since" times). The TMDB answer cache lives in the private Actions cache, not in git.
+name: scrape
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"      # UTC; :17 to avoid the top-of-the-hour rush on GitHub's runners
+  workflow_dispatch:             # "Run workflow" button for a manual run
+
+permissions:
+  contents: write                # push gh-pages
+  issues: write                  # alerts
+  actions: write                 # keep the weekly audit workflow enabled
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: pip install -r requirements.txt
+
+      - name: Previous results (from gh-pages)
+        run: |
+          if git fetch --depth 1 origin gh-pages; then
+            if git show FETCH_HEAD:showtimes.json > /tmp/prev.json; then mv /tmp/prev.json docs/showtimes.json; fi
+          fi
+
+      - name: TMDB cache
+        uses: actions/cache@v4
+        with:
+          path: data/tmdb_cache.json
+          key: tmdb-${{ github.run_id }}
+          restore-keys: tmdb-
+
+      - name: Scrape
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python -m scraper.run
+
+      - name: Publish to gh-pages
+        run: |
+          mkdir -p /tmp/site
+          cp -r docs/. /tmp/site/
+          touch /tmp/site/.nojekyll
+          cd /tmp/site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Showtimes $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+
+      - name: Alerts (opens an issue only if something is wrong)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/alerts.py --data docs/showtimes.json
+
+      # GitHub switches off scheduled workflows of a repo without activity for 60 days. The
+      # push above is activity every 3 hours; this is a second guard for the audit workflow.
+      - name: Keep the weekly audit enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow enable audit.yml --repo "${{ github.repository }}" || true

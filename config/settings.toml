@@ -1,0 +1,20 @@
+# Global settings for the scraper.
+
+[site]
+home_name = "Meschede"
+home_lat = 51.3500
+home_lon = 8.2833
+# Showings further ahead than this are dropped (keeps showtimes.json small).
+days_ahead = 14
+
+[http]
+# Identifiable user agent. Add the repo URL once it exists, e.g.
+# "ov-kino-finder/0.1 (personal non-commercial OV showtime finder; +https://github.com/<you>/ov-kino)"
+user_agent = "ov-kino-finder/0.1 (personal non-commercial OV showtime finder)"
+# Minimum pause between two requests to the same host.
+min_interval_seconds = 2.0
+timeout_seconds = 30
+
+[tmdb]
+# Cached TMDB answers are reused for this many days.
+cache_days = 30

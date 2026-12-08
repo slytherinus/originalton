@@ -1,0 +1,84 @@
+# Confirmations that unlabelled showings are German. Two kinds:
+#   decided_by = "cinema"  the cinema's answer in writing (email, letter, statement on their site)
+#   decided_by = "user"    a rule the site owner decided from the cinema's own published practice
+# Keep the source and the wording.
+#
+# unlabelled_is_german = true  -> every showing WITHOUT an OV/OmU marking gets status "German"
+#                                 instead of "not covered" (an explicit OV label always wins).
+# always_marks_ov      = true  -> the cinema (or the rule) says it always marks original versions.
+# reason                       -> text shown as "Why:" on those showings.
+# requires_crosscheck  = true  -> the source is kinoprogramm.com: apply only in runs where its
+#                                 OV markings for this cinema agree with filmstarts.de's
+#                                 Cineplex flag (see scraper/adapters/kinoprogramm.py).
+#
+# Example (cinema confirmation):
+# [[confirmation]]
+# cinema_id = "..."
+# decided_by = "cinema"
+# date = 2026-12-20
+# source = "Email from ... to me, subject 'Sprachfassungen'"
+# quote = "Alle Vorstellungen ohne OV/OmU-Kennzeichnung laufen in deutscher Fassung."
+# unlabelled_is_german = true
+# always_marks_ov = true
+
+# ---- Cineplex rule (user's decision, 2026-12-07) ---------------------------------------------
+# cineplex.de marks every original-version showing as "OV <language>" (e.g. "OV English"), so a
+# Cineplex showing without that marking is German. Applied only to Cineplex cinemas whose
+# kinoprogramm.com listing was checked to carry Cineplex's OV markings (agreement with
+# filmstarts.de's Cineplex flag on the days it covers, checked 2026-12-08):
+#   pollux-paderborn  OV markings present, 3/3 OV showings agreed with filmstarts
+#   cineplex-brilon, -lippstadt, -hamm, -warburg
+#                     OV markings present (1 each); no disagreement with filmstarts
+#                     (0 OV on the overlapping day on both sides)
+# NOT applied (kinoprogramm.com has no version info at all for them -> stay "not covered"):
+#   cineplex-arnsberg, cineplex-olpe
+
+[[confirmation]]
+cinema_id = "pollux-paderborn"
+decided_by = "user"
+date = 2026-12-07
+source = "cineplex.de program pages (OV showings marked 'OV <language>')"
+reason = "Cineplex marks all OV showings; this one isn't marked"
+unlabelled_is_german = true
+always_marks_ov = true
+requires_crosscheck = true
+
+[[confirmation]]
+cinema_id = "cineplex-brilon"
+decided_by = "user"
+date = 2026-12-07
+source = "cineplex.de program pages (OV showings marked 'OV <language>')"
+reason = "Cineplex marks all OV showings; this one isn't marked"
+unlabelled_is_german = true
+always_marks_ov = true
+requires_crosscheck = true
+
+[[confirmation]]
+cinema_id = "cineplex-lippstadt"
+decided_by = "user"
+date = 2026-12-07
+source = "cineplex.de program pages (OV showings marked 'OV <language>')"
+reason = "Cineplex marks all OV showings; this one isn't marked"
+unlabelled_is_german = true
+always_marks_ov = true
+requires_crosscheck = true
+
+[[confirmation]]
+cinema_id = "cineplex-hamm"
+decided_by = "user"
+date = 2026-12-07
+source = "cineplex.de program pages (OV showings marked 'OV <language>')"
+reason = "Cineplex marks all OV showings; this one isn't marked"
+unlabelled_is_german = true
+always_marks_ov = true
+requires_crosscheck = true
+
+[[confirmation]]
+cinema_id = "cineplex-warburg"
+decided_by = "user"
+date = 2026-12-07
+source = "cineplex.de program pages (OV showings marked 'OV <language>')"
+reason = "Cineplex marks all OV showings; this one isn't marked"
+unlabelled_is_german = true
+always_marks_ov = true
+requires_crosscheck = true

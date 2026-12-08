@@ -1,0 +1,767 @@
+# One [[cinema]] block per cinema. See README "Adding a cinema".
+#
+# Common keys
+#   id, name, address, lat, lon, website    - shown on the page
+#   adapter                                  - which scraper/adapters/<name>.py reads it
+#   enabled                                  - false = listed in config but not scraped
+#   german_label_verified                    - true ONLY if we verified that the source's
+#                                              "German" label is set per showing by the cinema
+#                                              and is not a default. Write the evidence in
+#                                              german_label_note.
+# [cinema.params] holds adapter-specific settings.
+
+[[cinema]]
+id = "cinestar-dortmund"
+name = "CineStar Dortmund"
+address = "Steinstraße 44, 44147 Dortmund"
+lat = 51.5199
+lon = 7.4617
+website = "https://www.cinestar.de/kino-dortmund"
+adapter = "cinestar"
+enabled = true
+german_label_verified = true
+german_label_note = "CineStar API sets LANG_xx per showing; checked 2026-12-07: not auto-filled (a Hagen showing had none), the same film carries LANG_DE or LANG_EN per showing."
+[cinema.params]
+cinestar_id = 15
+
+[[cinema]]
+id = "pollux-paderborn"
+name = "Pollux by Cineplex"
+address = "Westernstraße 34, 33098 Paderborn"
+lat = 51.7015
+lon = 8.7516
+website = "https://www.cineplex.de/paderborn/programm"
+adapter = "kinoprogramm"
+enabled = true
+# kinoprogramm.com files every showing under "deutsch" by default -> never trusted as German.
+german_label_verified = false
+[cinema.params]
+path = "/kino/paderborn/pollux-48337"
+# cineplex.de blocks automated access (Cloudflare challenge), so OV labels come from
+# kinoprogramm.com, limited to the next 7 days and cross-checked against filmstarts.de.
+max_days = 7
+booking_fallback = "https://www.cineplex.de/paderborn/programm"
+filmstarts_theater = "A0315"
+
+[[cinema]]
+id = "schauburg-dortmund"
+name = "Schauburg"
+address = "Brückstraße 66, 44135 Dortmund"
+lat = 51.5173
+lon = 7.4650
+website = "https://schauburg-kino.com/programm"
+adapter = "cineweb"
+enabled = true
+# Schauburg only uses "OmU"/"2D" release values; it never sets "Deutsch".
+german_label_verified = false
+[cinema.params]
+base_url = "https://schauburg-kino.com"
+
+# ---- Step 3 (generated from the 2026-12-07 research, 70 km straight-line + UCI Ruhr Park) ----
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+# Temporarily closed (checked 2026-12-07). Re-enable when it reopens.
+id = "linden-lichtspiele-meschede"
+name = "Linden-Lichtspiele Meschede"
+address = "Kaiser-Otto-Platz 6a, 59872 Meschede"
+lat = 51.3461
+lon = 8.2833
+website = "http://www.kino-meschede.de/"
+adapter = "kinoprogramm"
+enabled = false
+german_label_verified = false
+[cinema.params]
+path = "/kino/meschede/lindenlichtspiele-31188"
+
+[[cinema]]
+# cineplex.de is behind a Cloudflare check: kinoprogramm.com labels, 7 days, filmstarts cross-check.
+id = "cineplex-arnsberg"
+name = "Cineplex Arnsberg (Residenz)"
+address = "Rumbecker Straße 6, 59821 Arnsberg"
+lat = 51.3972
+lon = 8.0709
+website = "https://www.cineplex.de/arnsberg/programm"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/arnsberg/residenz-kinocenter-30866"
+max_days = 7
+booking_fallback = "https://www.cineplex.de/arnsberg/programm"
+filmstarts_theater = "A1062"
+
+[[cinema]]
+# cineplex.de is behind a Cloudflare check: kinoprogramm.com labels, 7 days, filmstarts cross-check.
+id = "cineplex-brilon"
+name = "Cineplex Brilon"
+address = "Keffelker Straße 62, 59929 Brilon"
+lat = 51.4004
+lon = 8.5893
+website = "https://www.cineplex.de/brilon/programm"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/brilon/cineplex-brilon-92576"
+max_days = 7
+booking_fallback = "https://www.cineplex.de/brilon/programm"
+filmstarts_theater = "G00YX"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "filmtheater-winterberg"
+name = "Filmtheater Winterberg"
+address = "Nuhnestraße 13, 59955 Winterberg"
+lat = 51.2002
+lon = 8.5166
+website = "http://www.filmtheater-winterberg.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/winterberg/filmtheater-31940"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "kino-studio-willingen"
+name = "Kino Studio Willingen"
+address = "Am Hagen 10, 34508 Willingen"
+lat = 51.2905
+lon = 8.6117
+website = "http://www.kino-willingen.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/willingen/kino-studio-60757"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "central-theater-arnsberg"
+name = "Central-Theater Arnsberg"
+address = "Lange Wende 4a, 59755 Arnsberg"
+lat = 51.4501
+lon = 7.9656
+website = "https://www.kino-neheim.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/arnsberg/centraltheater-31738"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "apollo-theater-arnsberg"
+name = "Apollo-Theater Arnsberg"
+address = "Goethestr. 25, 59755 Arnsberg"
+lat = 51.4498
+lon = 7.9619
+website = "https://www.kino-neheim.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/arnsberg/apollotheater-31737"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "lichtspielhaus-lennestadt"
+name = "Lichtspielhaus Lennestadt"
+address = "Hundemstr. 57, 57368 Lennestadt"
+lat = 51.1262
+lon = 8.1008
+website = "http://www.lichtspielhaus-lennestadt.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/lennestadt/lichtspielhaus-31856"
+
+[[cinema]]
+id = "universum-soest"
+name = "Universum Soest"
+address = "Grandweg 44, 59494 Soest"
+lat = 51.5750
+lon = 8.0806
+website = "https://www.universum-soest.com"
+adapter = "cineweb"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.universum-soest.com"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "weidenhof-kino-plettenberg"
+name = "Weidenhof Kino Plettenberg"
+address = "Auf der Weide 31, 58840 Plettenberg"
+lat = 51.2059
+lon = 7.8586
+website = "http://www.weidenhofplettenberg.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/plettenberg/weidenhof-kino-31895"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "capitol-bad-berleburg"
+name = "Capitol Bad Berleburg"
+address = "Im Herrengarten 8, 57319 Bad Berleburg"
+lat = 51.0507
+lon = 8.3916
+website = "https://capitol-blb.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/bad-berleburg/capitol-31740"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "corso-kino-menden-sauerland"
+name = "Corso-Kino Menden (Sauerland)"
+address = "Twiete 33, 58706 Menden (Sauerland)"
+lat = 51.4357
+lon = 7.7940
+website = "https://menden.corsokino.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/menden-sauerland/corsokino-31861"
+
+[[cinema]]
+# cineplex.de is behind a Cloudflare check: kinoprogramm.com labels, 7 days, filmstarts cross-check.
+id = "cineplex-lippstadt"
+name = "Cineplex Lippstadt"
+address = "Südertor 2, 59557 Lippstadt"
+lat = 51.6701
+lon = 8.3460
+website = "https://www.cineplex.de/lippstadt/programm"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/lippstadt/cineplex-52576"
+max_days = 7
+booking_fallback = "https://www.cineplex.de/lippstadt/programm"
+filmstarts_theater = "A0310"
+
+[[cinema]]
+id = "jac-kino-attendorn"
+name = "JAC Kino Attendorn"
+address = "Am Zollstock 8, 57439 Attendorn"
+lat = 51.1250
+lon = 7.9111
+website = "https://www.jac-kino.de/home"
+# Own site runs on cineprog (like Kinorama Unna) and flags OmU per showing - switched from
+# kinoprogramm.com on 2026-12-08 after the website audit (kinoprogramm path: /kino/attendorn/jac-kino-attendorn-91983).
+adapter = "cineprog"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.jac-kino.de"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "filmpalast-iserlohn"
+name = "Filmpalast Iserlohn"
+address = "Kurt-Schumacher-Ring 1-3, 58636 Iserlohn"
+lat = 51.3759
+lon = 7.6962
+website = "http://www.filmpalast-kino.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/iserlohn/filmpalast-39711"
+
+[[cinema]]
+id = "cinek-korbach"
+name = "CineK Korbach"
+address = "Briloner Landstraße 62, 34497 Korbach"
+lat = 51.2781
+lon = 8.8646
+website = "https://kinokorbach.de"
+adapter = "cineweb"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://kinokorbach.de"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "apollo-service-kino-altena"
+name = "Apollo Service Kino Altena"
+address = "Nettestraße 15, 58762 Altena"
+lat = 51.2970
+lon = 7.6781
+website = "http://www.apollo-service-kino.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/altena/apollo-service-kino-30"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "viktoria-filmtheater-hilchenbach"
+name = "Viktoria Filmtheater Hilchenbach"
+address = "Bernhard-Weiss-Platz 6, 57271 Hilchenbach"
+lat = 50.9766
+lon = 8.0545
+website = "http://www.viktoria-kino.de/index.html"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/hilchenbach/viktoria-filmtheater-31821"
+
+[[cinema]]
+id = "kinorama-unna"
+name = "Kinorama Unna"
+address = "Massener Straße 32-38, 59423 Unna"
+lat = 51.5345
+lon = 7.6863
+website = "https://www.filmcenter-unna.de/programm"
+adapter = "cineprog"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.filmcenter-unna.de"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "film-palast-luedenscheid"
+name = "Film-Palast Lüdenscheid"
+address = "Werdohler Straße 68b, 58511 Lüdenscheid"
+lat = 51.2195
+lon = 7.6410
+website = "http://www.filmpalast-luedenscheid.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/luedenscheid/filmpalast-5201"
+
+[[cinema]]
+# cineplex.de is behind a Cloudflare check: kinoprogramm.com labels, 7 days, filmstarts cross-check.
+id = "cineplex-olpe"
+name = "Cineplex Olpe"
+address = "Franziskanerstraße 9, 57462 Olpe"
+lat = 51.0283
+lon = 7.8432
+website = "https://www.cineplex.de/olpe/programm"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/olpe/cineplex-72377"
+max_days = 7
+booking_fallback = "https://www.cineplex.de/olpe/programm"
+filmstarts_theater = "A2115"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "residenztheater-bad-laasphe"
+name = "Residenztheater Bad Laasphe"
+address = "Brückenstraße 2, 57334 Bad Laasphe"
+lat = 50.9273
+lon = 8.4132
+website = "http://www.residenzkino.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/bad-laasphe/residenztheater-41902"
+
+[[cinema]]
+# cineplex.de is behind a Cloudflare check: kinoprogramm.com labels, 7 days, filmstarts cross-check.
+id = "cineplex-hamm"
+name = "Cineplex Hamm"
+address = "Königstraße 16, 59065 Hamm"
+lat = 51.6807
+lon = 7.8225
+website = "https://www.cineplex.de/hamm/programm"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/hamm/cineplex-37080"
+max_days = 7
+booking_fallback = "https://www.cineplex.de/hamm/programm"
+filmstarts_theater = "G01V5"
+
+[[cinema]]
+id = "uci-paderborn"
+name = "UCI Kinowelt Paderborn"
+address = "Kamp 30-32, 33098 Paderborn"
+lat = 51.7169
+lon = 8.7572
+website = "https://www.uci-kinowelt.de/kinoprogramm/paderborn/71"
+adapter = "uci"
+enabled = true
+german_label_verified = false
+[cinema.params]
+slug = "paderborn"
+site_id = 71
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "cinema-ahlen"
+name = "Cinema Ahlen"
+address = "Alter Hof 11, 59227 Ahlen"
+lat = 51.7620
+lon = 7.8879
+website = "https://www.cinemahlen.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/ahlen/cinema-65257"
+
+[[cinema]]
+id = "filmzentrum-oelde"
+name = "Filmzentrum am Rathaus Oelde"
+address = "Bernhard-Raestrup-Platz 2/3, 59302 Oelde"
+lat = 51.8289
+lon = 8.1708
+website = "https://www.kino-oelde.de"
+adapter = "cineweb"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.kino-oelde.de"
+
+[[cinema]]
+id = "cinestar-siegen"
+name = "CineStar Siegen"
+address = "Sandstrasse 31, 57072 Siegen"
+lat = 50.8766
+lon = 8.0218
+website = "https://www.cinestar.de/kino-siegen"
+adapter = "cinestar"
+enabled = true
+german_label_verified = true
+german_label_note = "Same CineStar API as Dortmund: LANG_xx set per showing."
+[cinema.params]
+cinestar_id = 46
+
+[[cinema]]
+id = "cinestar-hagen"
+name = "CineStar Hagen"
+address = "Springe 1, 58095 Hagen"
+lat = 51.3548
+lon = 7.4790
+website = "https://www.cinestar.de/kino-hagen"
+adapter = "cinestar"
+enabled = true
+german_label_verified = true
+german_label_note = "Same CineStar API as Dortmund: LANG_xx set per showing."
+[cinema.params]
+cinestar_id = 27
+
+[[cinema]]
+id = "babylon-hagen"
+name = "Kino Babylon (Pelmke) Hagen"
+address = "Pelmkestraße 14, 58089 Hagen"
+lat = 51.3532
+lon = 7.4578
+website = "https://www.pelmke.de/kino/kino-programm/"
+# Own WordPress events feed (switched 2026-12-08: kinoprogramm.com, path
+# /kino/hagen/kino-babylon-im-kulturzentrum-pelmke-38405, lacked the OmdU showings).
+adapter = "tribe_events"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.pelmke.de"
+category = "kino-programm"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "capitol-cinema-center-werne"
+name = "Capitol-Cinema-Center Werne"
+address = "Alte Münsterstr. 2-4, 59368 Werne"
+lat = 51.6784
+lon = 7.6333
+website = "http://www.capitol-cinema-center.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/werne/capitolcinemacenter-31939"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "onikon-herdecke"
+name = "Onikon Herdecke"
+address = "Goethestraße 14, 58313 Herdecke"
+lat = 51.4014
+lon = 7.4297
+website = "http://www.onikon.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/herdecke/onikon-605"
+
+[[cinema]]
+id = "cineworld-luenen"
+name = "Cineworld Lünen"
+address = "Im Hagen 3, 44532 Lünen"
+lat = 51.6151
+lon = 7.5226
+website = "https://www.cineworld-luenen.de"
+adapter = "cineweb"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.cineworld-luenen.de"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "kino-im-u-dortmund"
+name = "Kino im U Dortmund"
+address = "Leonie-Reygers-Terrasse, 44137 Dortmund"
+lat = 51.5154
+lon = 7.4524
+website = "http://www.kino-im-u.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/dortmund/kino-im-u-80817"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "odins-filmtheater-bad-lippspringe"
+name = "Odins Filmtheater Bad Lippspringe"
+address = "Arminiuspark 7, 33175 Bad Lippspringe"
+lat = 51.7813
+lon = 8.8235
+website = "http://www.odins-filmtheater.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/bad-lippspringe/odins-filmtheater-65557"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "sweetsixteen-dortmund"
+name = "sweetSixteen Dortmund"
+address = "Immermannstraße 29, 44147 Dortmund"
+lat = 51.5327
+lon = 7.4536
+website = "https://www.sweetsixteen-kino.de"
+# Showtimes from kinoprogramm.com (the cinema's own calendar is incomplete); the cinema's own
+# film facts (voice-over, version statements) override it - see scraper/adapters/sweetsixteen.py.
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/dortmund/sweetsixteen-76817"
+own_facts = "sweetsixteen"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "wandelhalle-reinhardshausen-bad-wildungen"
+name = "Wandelhalle Reinhardshausen Bad Wildungen"
+address = "Quellenstraße 43, 34537 Bad Wildungen"
+lat = 51.1105
+lon = 9.0814
+website = "http://www.bad-wildungen.de/index.php?id=587"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/bad-wildungen/wandelhalle-reinhardshausen-87357"
+
+[[cinema]]
+id = "cinema-wolfhagen"
+name = "Cinema Wolfhagen"
+address = "Schützebergerstraße 37, 34466 Wolfhagen"
+lat = 51.3258
+lon = 9.1686
+website = "https://www.kino-wolfhagen.de"
+adapter = "cineweb"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.kino-wolfhagen.de"
+
+[[cinema]]
+id = "bambi-loewenherz-guetersloh"
+name = "Bambi & Löwenherz Gütersloh"
+address = "Bogenstraße 3, 33330 Gütersloh"
+lat = 51.9021
+lon = 8.3769
+website = "https://www.bambikino.de/programm/"
+# Own programme page (switched 2026-12-08: kinoprogramm.com, path /kino/guetersloh/bambi-und-loewenherz-76656,
+# listed only 2 days ahead, with different times, and lacked the "OMU:" showings).
+adapter = "wp_theatre"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://www.bambikino.de"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "seven-kinocenter-gummersbach"
+name = "Seven Kinocenter Gummersbach"
+address = "Steinmüllerallee 16-18, 51643 Gummersbach"
+lat = 51.0216
+lon = 7.5621
+website = "https://www.seven-gm.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/gummersbach/seven-kinocenter-91926"
+
+[[cinema]]
+id = "uni-film-club-dortmund"
+name = "Uni-Film-Club Dortmund"
+address = "Emil-Figge-Str. 50, 44227 Dortmund"
+lat = 51.4943
+lon = 7.4171
+website = "https://ufc.tu-dortmund.de/"
+# Own programme page (switched 2026-12-08: kinoprogramm.com, path /kino/dortmund/unifilmclub-dortmund-92732,
+# lacked the "(OmU)" label of "Das Drama").
+adapter = "ufc"
+enabled = true
+german_label_verified = false
+[cinema.params]
+base_url = "https://ufc.tu-dortmund.de"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "kulturzentrum-lichtburg-wetter"
+name = "Kulturzentrum Lichtburg Wetter"
+address = "Kaiserstraße 97, 58300 Wetter"
+lat = 51.3848
+lon = 7.3891
+website = "http://www.lichtburg-wetter.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/wetter/kulturzentrum-lichtburg-874"
+
+[[cinema]]
+# cineplex.de is behind a Cloudflare check: kinoprogramm.com labels, 7 days, filmstarts cross-check.
+id = "cineplex-warburg"
+name = "Cineplex Warburg"
+address = "Obere Hilgenstock 30, 34414 Warburg"
+lat = 51.4969
+lon = 9.1510
+website = "https://www.cineplex.de/warburg/programm"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/warburg/cineplex-36756"
+max_days = 7
+booking_fallback = "https://www.cineplex.de/warburg/programm"
+filmstarts_theater = "A0311"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "cinestar-guetersloh"
+name = "CineStar Gütersloh"
+address = "Kaiserstraße 30, 33330 Gütersloh"
+lat = 51.9093
+lon = 8.3852
+website = "https://web.filmwerk-gt.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/guetersloh/cinestar-guetersloh-40257"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "rhythmus-schloss-holte"
+name = "Rhythmus-Filmtheater Schloß Holte-Stukenbrock"
+address = "Am Hallenbad 4, 33758 Schloß Holte-Stukenbrock, Stadt Gütersloh"
+lat = 51.9030
+lon = 8.6332
+website = "http://www.rhythmusfilm.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/schloss-holtestukenbrock-stadt-guetersloh/rhythmusfilmtheater-75025"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "die-burg-witten"
+name = "Die Burg Witten"
+address = "Ruhrstraße 13-15, 58452 Witten"
+lat = 51.4383
+lon = 7.3372
+website = "https://www.burg-kino-witten.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/witten/die-burg-876"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "kino-bad-driburg"
+name = "Kino Bad Driburg"
+address = "Rathausplatz 1, 33014 Bad Driburg"
+lat = 51.7343
+lon = 9.0250
+website = "http://www.kinodriburg.de/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/bad-driburg/kino-bad-driburg-31741"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "movie-star-dillenburg"
+name = "Movie Star Dillenburg"
+address = "Bismarckstraße 2, 35683 Dillenburg"
+lat = 50.7476
+lon = 8.2778
+website = "https://www.moviestarkino.de/dillenburg/"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/dillenburg/movie-star-77878"
+
+[[cinema]]
+# Own site not machine-readable (or no OV seen): only kinoprogramm.com's explicit OV labels count.
+id = "endstation-kino-bochum"
+name = "Endstation Kino Bochum"
+address = "Wallbaumweg 108, 44894 Bochum"
+lat = 51.4795
+lon = 7.3210
+website = "http://www.endstationkino.de"
+adapter = "kinoprogramm"
+enabled = true
+german_label_verified = false
+[cinema.params]
+path = "/kino/bochum/endstation-kino-37"
+
+[[cinema]]
+id = "uci-ruhr-park"
+name = "UCI Kinowelt Ruhr Park (Bochum)"
+address = "Am Einkaufszentrum 22, 44791 Bochum"
+lat = 51.4950
+lon = 7.2773
+website = "https://www.uci-kinowelt.de/kinoprogramm/bochum-ruhr-park/46"
+adapter = "uci"
+enabled = true
+german_label_verified = false
+[cinema.params]
+slug = "bochum-ruhr-park"
+site_id = 46

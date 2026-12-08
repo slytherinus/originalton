@@ -1,0 +1,2 @@
+# Optional but recommended: current CA certificates (fixes TLS on machines with an outdated root store).
+certifi

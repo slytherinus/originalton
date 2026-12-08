@@ -1,0 +1,229 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Originalton – original-version cinema near Meschede</title>
+<style>
+:root {
+  --bg: #0b0b0f; --panel: #15151c; --panel2: #1d1d26; --line: #2a2a36; --text: #ecebf2; --muted: #9a98a8;
+  --gold: #f2c14e; --red: #e5484d; --green: #4cc38a; --blue: #6aa9ff; --radius: 12px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--gold); }
+header.top { padding: 28px 20px 18px; max-width: 1400px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: end; gap: 6px 24px; }
+.brand { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: var(--gold); }
+h1 { margin: 2px 0 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: var(--muted); font-weight: 500; }
+.updated { color: var(--muted); font-size: 13px; margin-left: auto; }
+#alerts { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+.alert { background: #2a2410; border: 1px solid #5b4a12; color: #f6dc8b; padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 14px; }
+.alert.bad { background: #2c1214; border-color: #6b2227; color: #ffb4b6; }
+
+/* filters */
+#filters { position: sticky; top: 0; z-index: 5; background: rgba(11,11,15,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 10px max(20px, calc((100vw - 1400px) / 2 + 20px)); }
+.f-days { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.f-days::-webkit-scrollbar { display: none; }
+.f-days button { flex: 0 0 auto; min-width: 54px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 10px; padding: 6px 10px; cursor: pointer; display: grid; text-align: center; font: inherit; }
+.f-days button span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.f-days button b { font-size: 17px; color: var(--text); }
+.f-days button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a1405; }
+.f-days button[aria-pressed="true"] b { color: #1a1405; }
+.f-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.f-sel { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+select, input, button { font: inherit; }
+select, #pc { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 220px; }
+.chk { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.chk input { accent-color: var(--gold); }
+.f-loc { font-size: 13px; color: var(--muted); }
+.f-loc button, #pc-form button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+#pc-form { display: flex; gap: 6px; }
+#pc { width: 92px; }
+.more-filters { display: none; }
+
+/* grid */
+main { max-width: 1400px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; align-items: start; }
+.film { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.pwrap { position: relative; aspect-ratio: 2 / 3; background: #222; }
+.poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+.poster.ph { display: grid; place-items: center; background: radial-gradient(circle at 30% 20%, #3a3350, #14121c 70%); }
+.poster.ph span { font-size: 64px; font-weight: 800; letter-spacing: .04em; color: rgba(242,193,78,.55); }
+.pwrap::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(11,11,15,.96)); pointer-events: none; }
+.ptext { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 14px 12px; z-index: 1; }
+.ptext h2 { margin: 0; font-size: 20px; line-height: 1.15; text-shadow: 0 2px 8px #000; }
+.ptext .ot { color: #cfcde0; font-size: 13px; margin-top: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 5px; background: rgba(255,255,255,.12); color: #fff; }
+.tag.st-original { background: var(--green); color: #052414; }
+.tag.st-dubbed { background: var(--red); color: #fff; }
+.tag.st-german { background: #8a8799; color: #111; }
+.tag.fmt { background: var(--gold); color: #1a1405; }
+.times { padding: 10px 14px 14px; display: grid; gap: 10px; }
+.day h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.cin { font-size: 12px; color: var(--muted); margin: 6px 0 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; flex-direction: column; align-items: flex-start; text-decoration: none; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; min-width: 64px; transition: border-color .15s, transform .15s; }
+.chip:hover, .chip:focus-visible { border-color: var(--gold); transform: translateY(-1px); outline: none; }
+.chip b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.chip small { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.chip small.f { color: var(--gold); }
+.chip.st-dubbed { border-color: #6b2227; }
+.chip.lvl-cinema b::after { content: " ↗"; font-size: 11px; color: var(--muted); }
+.morebtn { justify-self: start; background: none; border: 0; color: var(--gold); cursor: pointer; padding: 0; font-size: 13px; }
+.hidden-day { display: none; }
+.film.open .hidden-day { display: block; }
+.empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 40px; }
+.legend { max-width: 1400px; margin: 0 auto; padding: 0 20px; color: var(--muted); font-size: 12px; }
+.legend b { color: var(--text); }
+
+/* info */
+.info { max-width: 1400px; margin: 10px auto 0; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.info section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.info h2 { font-size: 15px; margin: 0 0 6px; }
+.info p, .info li { font-size: 13px; color: var(--muted); }
+.info ul { padding-left: 18px; margin: 6px 0 0; }
+.info li b { color: var(--text); }
+.wide { grid-column: 1 / -1; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+.err { color: var(--red); }
+footer { max-width: 1400px; margin: 0 auto; padding: 24px 20px 40px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 640px) {
+  header.top { padding: 18px 14px 10px; }
+  .updated { margin-left: 0; }
+  #filters { padding: 8px 14px; }
+  .f-row:not(.f-days) { display: none; }
+  #filters.show-more .f-row { display: flex; }
+  .more-filters { display: inline-block; margin-top: 8px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; }
+  select { max-width: 100%; }
+  .f-sel { flex: 1 1 45%; }
+  .f-sel select { flex: 1; min-width: 0; }
+  main { padding: 14px; grid-template-columns: 1fr; gap: 16px; }
+  .film { display: grid; grid-template-columns: 112px 1fr; }
+  .pwrap { align-self: start; margin: 12px 0 12px 12px; border-radius: 8px; overflow: hidden; }
+  .pwrap::after, .ptext { display: none; }
+  .mtitle { display: block !important; padding: 12px 12px 0; }
+  .mtitle h2 { margin: 0; font-size: 17px; line-height: 1.2; }
+  .mtitle .ot { color: var(--muted); font-size: 12px; }
+  .film .body { min-width: 0; }
+  .times { padding: 8px 12px 12px; }
+  .poster.ph span { font-size: 34px; }
+  .info { padding: 0 14px; }
+}
+.mtitle { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="brand">Originalton</div>
+    <h1>Original versions <em>within 70 km of <span id="home-name">Meschede</span></em></h1>
+  </div>
+  <div class="updated">Updated <time id="updated">…</time></div>
+</header>
+<div id="alerts"></div>
+<div id="filters" aria-label="Filters"></div>
+<p class="legend">Tap a time to book. <b>Choose seats</b> times open the seat map for that showing; times marked ↗ open the cinema's programme.</p>
+<main id="list" aria-live="polite"></main>
+
+<div class="info">
+  <section id="held-back" hidden>
+    <h2>Held back: can't verify it isn't a dub</h2>
+    <p>Labelled OV/OmU with a non-English audio language, but TMDB has no confident match for the film.</p>
+    <ul id="hb-list"></ul>
+  </section>
+  <section>
+    <h2>No language info – not covered</h2>
+    <p>These cinemas have showings whose language no source states with certainty. Check their own sites.</p>
+    <ul id="nc-list"></ul>
+  </section>
+  <section id="exclusions" hidden>
+    <h2>Labelled OV but treated as dubbed (TMDB check)</h2>
+    <ul id="ex-list"></ul>
+  </section>
+  <section class="wide">
+    <h2>Cinemas</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Cinema</th><th>km</th><th>Listed</th><th>Not covered</th><th>Source</th><th>Last checked</th></tr></thead>
+      <tbody id="cinema-rows"></tbody>
+    </table></div>
+  </section>
+</div>
+<footer>
+  Showtimes from the cinemas' own data, kinoprogramm.com and filmstarts.de; only explicitly labelled versions are listed. Always confirm on the booking page.<br>
+  Posters and film data from <a href="https://www.themoviedb.org/">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.
+</footer>
+
+<script src="core.js"></script>
+<script>
+(() => {
+  const VISIBLE_DAYS = 3;
+  OV.start({
+    render(rows, h) {
+      const byFilm = h.groupBy(rows, (s) => s.title);
+      const films = [...byFilm].sort(([, a], [, b]) =>
+        h.state.sort === "distance" ? Math.min(...a.map(h.dist)) - Math.min(...b.map(h.dist)) || a[0].start.localeCompare(b[0].start)
+                                     : a[0].start.localeCompare(b[0].start));
+      let html = "";
+      for (const [title, list] of films) {
+        const s0 = list.find((s) => s.poster) || list[0];
+        const ot = h.origTitle(s0);
+        const langs = [...new Map(list.map((s) => [h.langShort(s), s])).values()];
+        const fmts = [...new Set(list.flatMap((s) => s.formats || []))];
+        const tags = langs.map((s) => `<span class="tag st-${s.status}">${h.esc(h.langShort(s))}</span>`).join("")
+                   + fmts.map((f) => `<span class="tag fmt">${h.esc(f)}</span>`).join("");
+        const days = [...h.groupBy(list, (s) => h.dayKey(s.start))];
+        let times = "";
+        days.forEach(([day, ds], i) => {
+          const cins = [...h.groupBy(ds.slice().sort((a, b) => h.dist(a) - h.dist(b) || a.start.localeCompare(b.start)), (s) => s.cinema)];
+          times += `<div class="day${i >= VISIBLE_DAYS ? " hidden-day" : ""}"><h3>${h.esc(h.fmtDayShort.format(h.noon(day)))}</h3>`;
+          for (const [, cs] of cins) {
+            const c = h.cinema(cs[0]);
+            times += `<div class="cin">${h.esc(c.name)} · ${h.esc(h.kmText(c))}</div><div class="chips">`;
+            for (const s of cs.sort((a, b) => a.start.localeCompare(b.start))) {
+              const [label, tip] = h.book(s);
+              const sub = langs.length > 1 ? h.langShort(s) : (s.formats || []).length ? "" : label;
+              times += `<a class="chip st-${s.status} lvl-${h.esc(s.booking.level)}" href="${h.esc(s.booking.url)}" target="_blank" rel="noopener"
+                 title="${h.esc(tip + " · " + h.statusText(s) + " · Why: " + s.reason)}"><b>${h.time(s)}</b>
+                 ${(s.formats || []).length ? `<small class="f">${h.esc(s.formats.join(" · "))}</small>` : ""}${sub ? `<small>${h.esc(sub)}</small>` : ""}</a>`;
+            }
+            times += `</div>`;
+          }
+          times += `</div>`;
+        });
+        const more = days.length > VISIBLE_DAYS ? `<button class="morebtn" type="button">+ ${days.length - VISIBLE_DAYS} more days</button>` : "";
+        html += `<article class="film">
+          <div class="pwrap">${h.poster(s0)}<div class="ptext"><h2>${h.esc(title)}</h2>${ot ? `<div class="ot">${h.esc(ot)}</div>` : ""}<div class="tags">${tags}</div></div></div>
+          <div class="body"><div class="mtitle"><h2>${h.esc(title)}</h2>${ot ? `<div class="ot">${h.esc(ot)}</div>` : ""}<div class="tags">${tags}</div></div>
+          <div class="times">${times}${more}</div></div>
+        </article>`;
+      }
+      const list = h.$("list");
+      list.innerHTML = html || `<p class="empty">No showings match these filters.</p>`;
+    },
+  });
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest(".morebtn");
+    if (!b) return;
+    b.dataset.t ||= b.textContent;
+    const f = b.closest(".film");
+    f.classList.toggle("open");
+    b.textContent = f.classList.contains("open") ? "Fewer days" : b.dataset.t;
+  });
+  // mobile: collapse secondary filters behind a button
+  const fl = document.getElementById("filters");
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "more-filters"; btn.textContent = "More filters";
+  btn.onclick = () => { fl.classList.toggle("show-more"); btn.textContent = fl.classList.contains("show-more") ? "Hide filters" : "More filters"; };
+  fl.appendChild(btn);
+})();
+</script>
+</body>
+</html>

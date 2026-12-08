@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+
+# Generated - published via the gh-pages branch / kept in the Actions cache, not in main
+docs/showtimes.json
+data/tmdb_cache.json
+tools/out/
+out/
+
+# Kept on this PC only (not public)
+outreach/
+designs_archive/
+tests/fixtures/

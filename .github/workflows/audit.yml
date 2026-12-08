@@ -1,0 +1,48 @@
+# Once a week: compare every cinema's own website with what the scraper extracts.
+# Opens one issue per cinema with mismatches (or an unreadable website). Silent when all match.
+name: audit
+
+on:
+  schedule:
+    - cron: "30 5 * * 1"         # Mondays 05:30 UTC (06:30/07:30 in Germany)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: write                 # keep the scrape workflow enabled
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: |
+          pip install -r requirements.txt -r requirements-audit.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Website audit
+        run: python tools/audit.py --json out/audit.json || true    # problems are reported by the next step
+
+      - name: Alerts (opens an issue only if something is wrong)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/alerts.py --audit out/audit.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-report
+          path: out/audit.json
+          retention-days: 30
+
+      - name: Keep the scrape workflow enabled
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow enable scrape.yml --repo "${{ github.repository }}" || true

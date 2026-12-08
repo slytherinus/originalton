@@ -1,0 +1,2 @@
+# Only for tools/audit.py, tools/check_booking_links.py and tools/screenshot_designs.py (headless browser).
+playwright
