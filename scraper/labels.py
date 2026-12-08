@@ -186,7 +186,10 @@ def description_facts(text: str) -> dict:
     out = {"version": None, "statement": "", "voiceover": None, "langs": (), "langs_known": False}
     vo = VOICEOVER.search(text)
     if vo:
-        out["voiceover"] = text[max(0, vo.start() - 60): vo.end() + 30].strip()
+        # quote the statement itself: from the previous "|" or ";" to the next one (at most ~150 chars)
+        a = max(max(text.rfind(s, 0, vo.start()) for s in ("|", ";")) + 1, vo.start() - 80)
+        ends = [i for i in (text.find(s, vo.end()) for s in ("|", ";")) if i >= 0]
+        out["voiceover"] = text[a: min(ends + [vo.end() + 60])].strip(" .")
     orig, dated = None, []
     for pat in _DESC_ORIGINAL:
         for m in pat.finditer(text):
